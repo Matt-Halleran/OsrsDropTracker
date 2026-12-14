@@ -21,6 +21,7 @@ public class AccountHandler
     private final Client client;
     private final OkHttpClient httpClient;
     private final Gson gson;
+    private final DropTrackerConfig config;
 
     // Starts pending so enabling the plugin while already logged in
     // still uploads; re-armed on every LOGGED_IN.
@@ -28,11 +29,12 @@ public class AccountHandler
     private volatile String lastUploadedPlayerKey;
 
     @Inject
-    public AccountHandler(Client client, OkHttpClient httpClient, Gson gson)
+    public AccountHandler(Client client, OkHttpClient httpClient, Gson gson, DropTrackerConfig config)
     {
         this.client = client;
         this.httpClient = httpClient;
         this.gson = gson;
+        this.config = config;
     }
 
     public void handleGameStateChanged(GameStateChanged e)
@@ -49,6 +51,13 @@ public class AccountHandler
     {
         if (!uploadPending)
         {
+            return;
+        }
+
+        if (!config.submitDrops())
+        {
+            // Keep uploadPending set so enabling the toggle mid-session
+            // uploads on the next tick without needing a relog.
             return;
         }
 
