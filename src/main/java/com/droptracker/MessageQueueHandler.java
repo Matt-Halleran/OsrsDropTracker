@@ -22,16 +22,24 @@ public class MessageQueueHandler {
     private final ConcurrentHashMap<Long, LinkedBlockingQueue<DropHttpMessage>> queuesByAccount = new ConcurrentHashMap<>();
     private final OkHttpClient httpClient;
     private final Gson gson;
+    private final DropTrackerConfig config;
 
     @Inject
-    public MessageQueueHandler(OkHttpClient httpClient, Gson gson)
+    public MessageQueueHandler(OkHttpClient httpClient, Gson gson, DropTrackerConfig config)
     {
         this.httpClient = httpClient;
         this.gson = gson;
+        this.config = config;
     }
 
     public void queueMessage(DropHttpMessage dropMessage, long accountHash)
     {
+        if (!config.submitDrops())
+        {
+            log.debug("Drop submission disabled, not queueing drop");
+            return;
+        }
+
         if (accountHash == -1)
         {
             log.debug("Cannot queue drops while logged out.");
@@ -72,6 +80,11 @@ public class MessageQueueHandler {
     {
         try
         {
+            if (!config.submitDrops())
+            {
+                return;
+            }
+
             if (accountHash == -1)
             {
                 return;

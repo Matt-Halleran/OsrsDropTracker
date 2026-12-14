@@ -8,12 +8,13 @@ import net.runelite.client.config.ConfigItem;
 public interface DropTrackerConfig extends Config
 {
 	@ConfigItem(
-		keyName = "greeting",
-		name = "Welcome Greeting",
-		description = "The message to show to the user when they login"
+		keyName = "submitDrops",
+		name = "Submit drops",
+		description = "Upload received drops and your account name to the drop tracker server",
+		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers"
 	)
-	default String greeting()
+	default boolean submitDrops()
 	{
-		return "Welcome to DropTracker";
+		return false;
 	}
 }
