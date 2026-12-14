@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ServerNpcLoot;
@@ -31,6 +33,9 @@ public class DropTrackerPlugin extends Plugin
 
 	@Inject
 	private DropEventHandler dropEventHandler;
+
+	@Inject
+	private AccountHandler accountHandler;
 
 	@Inject
 	private ScheduledExecutorService flushService;
@@ -120,6 +125,18 @@ public class DropTrackerPlugin extends Plugin
 					"Drop Tracker: your collection log chat notification is off. Enable it in Settings > Chat so collection log drops get detected.",
 					null);
 		}
+	}
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged e)
+	{
+		accountHandler.handleGameStateChanged(e);
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick e)
+	{
+		accountHandler.handleGameTick();
 	}
 
 	@Provides
