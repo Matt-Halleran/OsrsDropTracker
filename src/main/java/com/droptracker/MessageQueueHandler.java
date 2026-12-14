@@ -18,8 +18,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 public class MessageQueueHandler {
     private static final int QUEUE_SIZE = 250;
     private static final int MESSAGE_BATCH_SIZE = 100;
-    private static final String API_BASE_URL = "http://localhost:5117/";
-    private static final String API_DROP_ENDPOINT = "api/drop";
 
     private final ConcurrentHashMap<Long, LinkedBlockingQueue<DropHttpMessage>> queuesByAccount = new ConcurrentHashMap<>();
     private final OkHttpClient httpClient;
@@ -126,7 +124,7 @@ public class MessageQueueHandler {
 
         RequestBody body = RequestBody.create(MediaType.get("application/json; charset=utf-8"), json);
         Request request = new Request.Builder()
-                .url(API_BASE_URL + API_DROP_ENDPOINT)
+                .url(ApiConstants.API_BASE_URL + ApiConstants.API_DROP_ENDPOINT)
                 .post(body)
                 .build();
 
